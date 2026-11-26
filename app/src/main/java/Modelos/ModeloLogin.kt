@@ -6,15 +6,15 @@ data class RegisterRequest(
     val name: String,
     val email: String,
     val password: String,
-    @SerializedName("password_confirmation") val passwordConfirmation: String,
+    val password_confirmation: String,
     val region: String? = null,
-    @SerializedName("device_name") val deviceName: String = "android"
+    val device_name: String = "android"
 )
 
 data class LoginRequest(
     val email: String,
     val password: String,
-    @SerializedName("device_name") val deviceName: String = "android"
+    val device_name: String = "android"
 )
 
 data class Trainer(
@@ -26,8 +26,10 @@ data class Trainer(
 
 data class AuthResponse(
     val trainer: Trainer,
-    @SerializedName("access_token") val accessToken: String,
-    @SerializedName("token_type") val tokenType: String
+    val access_token: String,
+    val token_type: String
 )
+
+
 
 data class MessageResponse(val message: String)

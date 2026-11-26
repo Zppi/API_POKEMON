@@ -32,7 +32,7 @@ class AuthRepository(private val api: ApiService, private val session: SessionMa
     private suspend fun guardarToken(r: Response<AuthResponse>) {
         if (!r.isSuccessful) error(mensajeError(r))
         val body = r.body() ?: error("Respuesta vacia")
-        session.saveToken(body.accessToken)
+        session.saveToken(body.access_token)
     }
 
     private fun mensajeError(r: Response<*>): String {
