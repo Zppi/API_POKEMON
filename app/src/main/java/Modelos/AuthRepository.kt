@@ -1,0 +1,43 @@
+package Modelos
+
+
+import org.json.JSONObject
+import retrofit2.Response
+
+class AuthRepository(private val api: ApiService, private val session: SessionManager) {
+
+    suspend fun register(
+        name: String,
+        email: String,
+        password: String,
+        confirmacion: String,
+        region: String
+    ) = runCatching {
+        val r = api.register(
+            RegisterRequest(name, email, password, confirmacion, region.ifBlank { null })
+        )
+        guardarToken(r)
+    }
+
+    suspend fun login(email: String, password: String) = runCatching {
+        guardarToken(api.login(LoginRequest(email, password)))
+    }
+
+    suspend fun logout() = runCatching {
+        val r = api.logout()
+        if (!r.isSuccessful && r.code() != 401) error(mensajeError(r))
+        session.clear()
+    }
+
+    private suspend fun guardarToken(r: Response<AuthResponse>) {
+        if (!r.isSuccessful) error(mensajeError(r))
+        val body = r.body() ?: error("Respuesta vacia")
+        session.saveToken(body.accessToken)
+    }
+
+    private fun mensajeError(r: Response<*>): String {
+        val texto = r.errorBody()?.string().orEmpty()
+        return runCatching { JSONObject(texto).getString("message") }
+            .getOrDefault("Error ${r.code()}")
+    }
+}
