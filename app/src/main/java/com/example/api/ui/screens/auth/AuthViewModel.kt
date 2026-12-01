@@ -14,10 +14,10 @@ import kotlinx.coroutines.launch
 data class AuthUiState(
     val cargando: Boolean = false,
     val logueando: Boolean = false,
-    val mensaje: String? =  null
+    val mensaje: String? = null
 )
 
-class AuthViewModel(app: Application) : AndroidViewModel(app){
+class AuthViewModel(app: Application) : AndroidViewModel(app) {
     private val sesion = SessionManager(app)
     private val repo = AuthRepository(RetrofitClient.create(sesion), sesion)
     var uiState by mutableStateOf(AuthUiState(cargando = true))
@@ -35,15 +35,20 @@ class AuthViewModel(app: Application) : AndroidViewModel(app){
         password: String,
         confirmacion: String,
         region: String,
-    ) = ejecutar(true, "Registro hecho"){
-        repo.register(name,email,password,confirmacion,region)
+    ) = ejecutar(true, "Registro hecho") {
+        repo.register(name, email, password, confirmacion, region)
     }
+
+    fun login(email: String, password: String) =
+        ejecutar(true, null) { repo.login(email, password) }
+
+    fun logout() = ejecutar(false, "Sesion cerrada"){ repo.logout()}
 
     private fun ejecutar(
         logueadoExito: Boolean,
         mensajeExito: String?,
-        accion:suspend ()-> Result<Unit>
-    ){
+        accion: suspend () -> Result<Unit>
+    ) {
         viewModelScope.launch {
             uiState = uiState.copy(cargando = true, mensaje = null)
             accion().onSuccess {
