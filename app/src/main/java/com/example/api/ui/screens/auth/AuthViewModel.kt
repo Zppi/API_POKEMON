@@ -1,4 +1,4 @@
-package Modelos
+package com.example.api.ui.screens.auth
 
 import android.app.Application
 import androidx.compose.runtime.getValue
@@ -6,6 +6,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.api.data.local.SessionManager
+import com.example.api.data.remote.RetrofitClient
+import com.example.api.data.repository.AuthRepository
 import kotlinx.coroutines.launch
 
 data class AuthUiState(

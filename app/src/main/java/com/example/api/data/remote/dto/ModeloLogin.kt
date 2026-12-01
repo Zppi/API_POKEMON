@@ -1,6 +1,4 @@
-package Modelos
-
-import com.google.gson.annotations.SerializedName
+package com.example.api.data.remote.dto
 
 data class RegisterRequest(
     val name: String,
