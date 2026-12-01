@@ -1,2 +1,62 @@
 package com.example.api.ui.screens.auth
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+
+@Composable
+fun AuthApp(vm: AuthViewModel = viewModel()) {
+    val state = vm.uiState
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        if (state.logueando) {
+            Text("Sesion iniciada")
+            Button(onClick = { vm.logout() }, enabled = !state.cargando) {
+                Text("Cerrar sesion")
+            }
+        } else {
+            OutlinedTextField(email, { email = it }, label = { Text("correo") })
+            OutlinedTextField(
+                password,
+                { password = it },
+                label = { Text("Contrasenia") },
+                visualTransformation = PasswordVisualTransformation()
+            )
+            Button(
+                onClick = {vm.login(email, password)},
+                enabled = !state.cargando
+            ) {
+                Text("Entrar")
+            }
+        }
+        if (state.cargando) CircularProgressIndicator()
+        state.mensaje?.let { Text(it) }
+    }
+
+}
