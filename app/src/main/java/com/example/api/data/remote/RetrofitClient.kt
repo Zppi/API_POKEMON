@@ -5,11 +5,12 @@ import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import com.example.api.BuildConfig
 
 object RetrofitClient {
-    private const val BASE_URL = "https://pokeapi.uttics.com/api/"
+    private val BASE_URL: String = BuildConfig.BASE_URL
 
-    fun create(session: TokenManager): PokePokeApiService {
+    fun create(session: TokenManager): PokeApiService {
         val client = OkHttpClient.Builder()
             .addInterceptor { chain ->
                 val request = chain.request().newBuilder()
@@ -25,6 +26,6 @@ object RetrofitClient {
             .client(client)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
-            .create(PokePokeApiService::class.java)
+            .create(PokeApiService::class.java)
     }
 }
