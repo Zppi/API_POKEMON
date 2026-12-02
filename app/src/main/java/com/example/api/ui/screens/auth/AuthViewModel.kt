@@ -9,6 +9,10 @@ import androidx.lifecycle.viewModelScope
 import com.example.api.data.local.SessionManager
 import com.example.api.data.remote.RetrofitClient
 import com.example.api.data.repository.AuthRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class AuthUiState(
@@ -20,12 +24,12 @@ data class AuthUiState(
 class AuthViewModel(app: Application) : AndroidViewModel(app) {
     private val sesion = SessionManager(app)
     private val repo = AuthRepository(RetrofitClient.create(sesion), sesion)
-    var uiState by mutableStateOf(AuthUiState(cargando = true))
-        private set
+    private val _uiState = MutableStateFlow(AuthUiState(cargando = true))
+    var uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
     init {
         viewModelScope.launch {
-            uiState = AuthUiState(logueando = sesion.getToken() != null)
+            _uiState.value = AuthUiState(logueando = sesion.getToken() != null)
         }
     }
 
@@ -50,12 +54,12 @@ class AuthViewModel(app: Application) : AndroidViewModel(app) {
         accion: suspend () -> Result<Unit>
     ) {
         viewModelScope.launch {
-            uiState = uiState.copy(cargando = true, mensaje = null)
+            _uiState.update { it.copy(cargando = true, mensaje = null) }
             accion().onSuccess {
-                uiState = AuthUiState(logueando = logueadoExito, mensaje = mensajeExito)
+                _uiState.value = AuthUiState(logueando = logueadoExito, mensaje = mensajeExito)
             }
-                .onFailure {
-                    uiState = uiState.copy(cargando = false, mensaje = it.message)
+                .onFailure { error ->
+                    _uiState.update { it.copy(cargando = false, mensaje =error.message) }
                 }
         }
     }
