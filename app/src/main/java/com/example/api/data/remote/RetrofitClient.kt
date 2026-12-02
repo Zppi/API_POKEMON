@@ -1,6 +1,6 @@
 package com.example.api.data.remote
 
-import com.example.api.data.local.SessionManager
+import com.example.api.data.local.TokenManager
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
@@ -9,7 +9,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 object RetrofitClient {
     private const val BASE_URL = "https://pokeapi.uttics.com/api/"
 
-    fun create(session: SessionManager): ApiService {
+    fun create(session: TokenManager): ApiService {
         val client = OkHttpClient.Builder()
             .addInterceptor { chain ->
                 val request = chain.request().newBuilder()

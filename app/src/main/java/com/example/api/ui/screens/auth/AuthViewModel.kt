@@ -6,7 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.api.data.local.SessionManager
+import com.example.api.data.local.TokenManager
 import com.example.api.data.remote.RetrofitClient
 import com.example.api.data.repository.AuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,7 +22,7 @@ data class AuthUiState(
 )
 
 class AuthViewModel(app: Application) : AndroidViewModel(app) {
-    private val sesion = SessionManager(app)
+    private val sesion = TokenManager(app)
     private val repo = AuthRepository(RetrofitClient.create(sesion), sesion)
     private val _uiState = MutableStateFlow(AuthUiState(cargando = true))
     var uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()

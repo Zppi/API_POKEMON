@@ -1,6 +1,6 @@
 package com.example.api.data.repository
 
-import com.example.api.data.local.SessionManager
+import com.example.api.data.local.TokenManager
 import com.example.api.data.remote.ApiService
 import com.example.api.data.remote.dto.AuthResponse
 import com.example.api.data.remote.dto.LoginRequest
@@ -8,7 +8,7 @@ import com.example.api.data.remote.dto.RegisterRequest
 import org.json.JSONObject
 import retrofit2.Response
 
-class AuthRepository(private val api: ApiService, private val session: SessionManager) {
+class AuthRepository(private val api: ApiService, private val session: TokenManager) {
 
     suspend fun register(
         name: String,

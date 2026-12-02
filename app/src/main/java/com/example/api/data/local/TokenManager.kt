@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 private val Context.dataStore by preferencesDataStore(name = "sesion")
 
-class SessionManager(context: Context) {
+class TokenManager(context: Context) {
     private val dataStore = context.applicationContext.dataStore
     private val tokenKey = stringPreferencesKey("token")
 
