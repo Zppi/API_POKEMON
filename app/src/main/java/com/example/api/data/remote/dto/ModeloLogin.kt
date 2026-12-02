@@ -15,7 +15,7 @@ data class LoginRequest(
     val device_name: String = "android"
 )
 
-data class Trainer(
+data class TrainerDto(
     val id: Int,
     val name: String,
     val email: String,
@@ -23,7 +23,7 @@ data class Trainer(
 )
 
 data class AuthResponse(
-    val trainer: Trainer,
+    val trainer: TrainerDto,
     val access_token: String,
     val token_type: String
 )
