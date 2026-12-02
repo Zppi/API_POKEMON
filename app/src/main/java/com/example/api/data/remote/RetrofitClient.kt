@@ -9,7 +9,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 object RetrofitClient {
     private const val BASE_URL = "https://pokeapi.uttics.com/api/"
 
-    fun create(session: TokenManager): ApiService {
+    fun create(session: TokenManager): PokePokeApiService {
         val client = OkHttpClient.Builder()
             .addInterceptor { chain ->
                 val request = chain.request().newBuilder()
@@ -25,6 +25,6 @@ object RetrofitClient {
             .client(client)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
-            .create(ApiService::class.java)
+            .create(PokePokeApiService::class.java)
     }
 }
