@@ -13,4 +13,9 @@ data class AuthResponse(
     val token_type: String
 )
 
+data class ApiErrorResponse(
+    val message: String,
+    val errors: Map<String, List<String>>? = null
+)
+
 data class MessageResponse(val message: String)
