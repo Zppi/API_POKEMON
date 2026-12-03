@@ -23,7 +23,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
-fun AuthApp(vm: AuthViewModel = viewModel()) {
+fun AuthApp(vm: AuthViewModel = viewModel(factory = AuthViewModel.factory)) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
