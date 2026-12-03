@@ -37,14 +37,8 @@ class AuthViewModel(private val repo: AuthRepository, private val sesion: TokenM
         }
     }
 
-    fun register(
-        name: String,
-        email: String,
-        password: String,
-        confirmacion: String,
-        region: String,
-    ) = ejecutar(true, "Registro hecho") {
-        repo.register(name, email, password, confirmacion, region)
+    fun onRegistrado(){
+        _uiState.value = AuthUiState(logueando = true, mensaje = "Registro hecho")
     }
 
     fun login(email: String, password: String) =

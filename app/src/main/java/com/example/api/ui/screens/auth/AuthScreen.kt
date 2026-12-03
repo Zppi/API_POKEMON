@@ -10,10 +10,12 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,8 +27,20 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @Composable
 fun AuthApp(vm: AuthViewModel = viewModel(factory = AuthViewModel.factory)) {
     val state by vm.uiState.collectAsStateWithLifecycle()
+    var mostarRegistro by rememberSaveable {mutableStateOf(false) }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+
+    if (mostarRegistro && !state.logueando){
+        RegisterScreen(
+            onBack = {mostarRegistro = false},
+            onRegistered = {
+                vm.onRegistrado()
+                mostarRegistro = false
+            }
+        )
+        return
+    }
 
     Column(
         modifier = Modifier
@@ -54,6 +68,9 @@ fun AuthApp(vm: AuthViewModel = viewModel(factory = AuthViewModel.factory)) {
                 enabled = !state.cargando
             ) {
                 Text("Entrar")
+            }
+            TextButton(onClick = {mostarRegistro = true}){
+                Text("Crear cuenta")
             }
         }
         if (state.cargando) CircularProgressIndicator()
