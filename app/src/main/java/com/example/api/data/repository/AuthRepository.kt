@@ -25,7 +25,7 @@ class AuthRepository(private val api: PokeApiService, private val session: Token
         }
         return when (result){
             is ApiResult.Success -> {
-                session.saveToken(result.data.access_token)
+                session.saveSession(result.data.access_token, result.data.trainer.id)
                 ApiResult.Success(result.data.trainer)
             }
             is ApiResult.Error -> result
@@ -36,7 +36,7 @@ class AuthRepository(private val api: PokeApiService, private val session: Token
         val result = safeApiCall { api.login(LoginRequest(email, password)) }
         return when (result) {
             is ApiResult.Success -> {
-                session.saveToken(result.data.access_token)
+                session.saveSession(result.data.access_token,result.data.trainer.id)
                 ApiResult.Success(result.data.trainer)
             }
             is ApiResult.Error -> result
