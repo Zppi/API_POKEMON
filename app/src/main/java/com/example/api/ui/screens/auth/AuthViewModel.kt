@@ -5,9 +5,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
+import com.example.api.data.ApiResult
 import androidx.lifecycle.viewModelScope
 import com.example.api.data.local.TokenManager
-import com.example.api.data.remote.RetrofitClient
+import com.example.api.data.remote.NetworkModule
 import com.example.api.data.repository.AuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,9 +24,9 @@ data class AuthUiState(
 
 class AuthViewModel(app: Application) : AndroidViewModel(app) {
     private val sesion = TokenManager(app)
-    private val repo = AuthRepository(RetrofitClient.create(sesion), sesion)
+    private val repo = AuthRepository(NetworkModule.createApi(sesion), sesion)
     private val _uiState = MutableStateFlow(AuthUiState(cargando = true))
-    var uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
+    val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
     init {
         viewModelScope.launch {
@@ -51,16 +52,16 @@ class AuthViewModel(app: Application) : AndroidViewModel(app) {
     private fun ejecutar(
         logueadoExito: Boolean,
         mensajeExito: String?,
-        accion: suspend () -> Result<Unit>
+        accion: suspend () -> ApiResult<*>
     ) {
         viewModelScope.launch {
             _uiState.update { it.copy(cargando = true, mensaje = null) }
-            accion().onSuccess {
-                _uiState.value = AuthUiState(logueando = logueadoExito, mensaje = mensajeExito)
+            when (val result = accion()){
+                is ApiResult.Success ->
+                    _uiState.value = AuthUiState(logueando = logueadoExito, mensaje = mensajeExito)
+                is ApiResult.Error ->
+                    _uiState.update { it.copy(cargando = false, mensaje = result.message) }
             }
-                .onFailure { error ->
-                    _uiState.update { it.copy(cargando = false, mensaje =error.message) }
-                }
         }
     }
 }

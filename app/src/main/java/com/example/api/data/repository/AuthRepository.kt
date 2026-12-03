@@ -1,10 +1,13 @@
 package com.example.api.data.repository
 
+import com.example.api.data.ApiResult
 import com.example.api.data.local.TokenManager
 import com.example.api.data.remote.PokeApiService
 import com.example.api.data.remote.dto.AuthResponse
 import com.example.api.data.remote.dto.LoginRequest
 import com.example.api.data.remote.dto.RegisterRequest
+import com.example.api.data.remote.dto.TrainerDto
+import com.example.api.data.safeApiCall
 import org.json.JSONObject
 import retrofit2.Response
 
@@ -16,28 +19,36 @@ class AuthRepository(private val api: PokeApiService, private val session: Token
         password: String,
         confirmacion: String,
         region: String
-    ) = runCatching {
-        val r = api.register(
-            RegisterRequest(name, email, password, confirmacion, region.ifBlank { null })
-        )
-        guardarToken(r)
+    ) : ApiResult<TrainerDto> {
+        val result = safeApiCall {
+            api.register(RegisterRequest(name,email, password, confirmacion, region.ifBlank { null }))
+        }
+        return when (result){
+            is ApiResult.Success -> {
+                session.saveToken(result.data.access_token)
+                ApiResult.Success(result.data.trainer)
+            }
+            is ApiResult.Error -> result
+        }
     }
 
-    suspend fun login(email: String, password: String) = runCatching {
-        guardarToken(api.login(LoginRequest(email, password)))
+    suspend fun login(email: String, password: String): ApiResult<TrainerDto> {
+        val result = safeApiCall { api.login(LoginRequest(email, password)) }
+        return when (result) {
+            is ApiResult.Success -> {
+                session.saveToken(result.data.access_token)
+                ApiResult.Success(result.data.trainer)
+            }
+            is ApiResult.Error -> result
+        }
     }
 
-    suspend fun logout() = runCatching {
-        val r = api.logout()
-        if (!r.isSuccessful && r.code() != 401) error(mensajeError(r))
+    suspend fun logout(): ApiResult<Unit> {
+        safeApiCall { api.logout() }
         session.clear()
+        return ApiResult.Success(Unit)
     }
 
-    private suspend fun guardarToken(r: Response<AuthResponse>) {
-        if (!r.isSuccessful) error(mensajeError(r))
-        val body = r.body() ?: error("Respuesta vacia")
-        session.saveToken(body.access_token)
-    }
 
     private fun mensajeError(r: Response<*>): String {
         val texto = r.errorBody()?.string().orEmpty()
