@@ -18,6 +18,7 @@ class TokenManager(context: Context) {
     suspend fun getTrainerId(): Int? =
         dataStore.data.map { it[trainerIdKey] }.first()
 
+
     suspend fun saveSession(token: String, trainerId: Int){
         dataStore.edit {
             it[tokenKey] = token
