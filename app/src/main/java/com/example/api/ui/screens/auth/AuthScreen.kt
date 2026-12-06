@@ -1,6 +1,7 @@
 package com.example.api.ui.screens.auth
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -27,54 +28,43 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @Composable
 fun AuthApp(vm: AuthViewModel = viewModel(factory = AuthViewModel.factory)) {
     val state by vm.uiState.collectAsStateWithLifecycle()
-    var mostarRegistro by rememberSaveable {mutableStateOf(false) }
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
+    var mostarRegistro by rememberSaveable { mutableStateOf(false) }
 
-    if (mostarRegistro && !state.logueando){
-        RegisterScreen(
-            onBack = {mostarRegistro = false},
+    when {
+        state.cargando && !state.logueando -> {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+        }
+
+        state.logueando -> {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text("Sesion iniciada")
+                Button(onClick = { vm.logout() }, enabled = !state.cargando) {
+                    Text("Cerrar sesion")
+                }
+                if (state.cargando) CircularProgressIndicator()
+                state.mensaje?.let { Text(it) }
+            }
+        }
+
+        mostarRegistro -> RegisterScreen(
+            onBack = { mostarRegistro = false },
             onRegistered = {
                 vm.onRegistrado()
                 mostarRegistro = false
             }
         )
-        return
-    }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        if (state.logueando) {
-            Text("Sesion iniciada")
-            Button(onClick = { vm.logout() }, enabled = !state.cargando) {
-                Text("Cerrar sesion")
-            }
-        } else {
-            OutlinedTextField(email, { email = it }, label = { Text("correo") })
-            OutlinedTextField(
-                password,
-                { password = it },
-                label = { Text("Contrasenia") },
-                visualTransformation = PasswordVisualTransformation()
-            )
-            Button(
-                onClick = {vm.login(email, password)},
-                enabled = !state.cargando
-            ) {
-                Text("Entrar")
-            }
-            TextButton(onClick = {mostarRegistro = true}){
-                Text("Crear cuenta")
-            }
-        }
-        if (state.cargando) CircularProgressIndicator()
-        state.mensaje?.let { Text(it) }
+        else -> LoginScreen(
+            onLoggedIn = { vm.onLoggedIn() },
+            onRegisterClick = { mostarRegistro = true }
+        )
     }
-
 }
