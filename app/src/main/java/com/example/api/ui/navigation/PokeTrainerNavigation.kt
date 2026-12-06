@@ -51,8 +51,13 @@ fun PokeTrainerNavigation(){
                     onRegistered = {navigator.replaceAll(MyPokemon)}
                 )
             }
-            entry<MyPokemon>{}
-                MyPokemonScreen(onLoggedOut = {navigator.replaceAll(Login)})
+            entry<MyPokemon>{
+                MyPokemonScreen(
+                    onPokemonClick = {},
+                    onAddClick = {},
+                    onLoggedOut = {navigator.replaceAll(Login)}
+                )
+            }
         }
     )
 }
