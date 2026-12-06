@@ -102,7 +102,7 @@ fun RegisterScreen(
 }
 
 @Composable
-private fun Campo(
+fun Campo(
     valor: String,
     onChange: (String) -> Unit,
     etiqueta: String,
