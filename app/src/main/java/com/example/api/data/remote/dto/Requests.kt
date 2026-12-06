@@ -14,3 +14,21 @@ data class LoginRequest(
     val password: String,
     val device_name: String = "android"
 )
+
+data class UpdateTrainerRequest(
+    val name: String? = null,
+    val email: String? = null,
+    val region: String? = null
+)
+
+data class StorePokemonRequest(
+    val nombre: String,
+    val tipo: String,
+    val nivel: Int = 1
+)
+
+data class UpdatePokemonRequest(
+    val nombre: String? = null,
+    val tipo: String? = null,
+    val nivel : Int? = null
+)
