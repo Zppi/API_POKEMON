@@ -13,6 +13,7 @@ import com.example.api.PokeTrainerApp
 import com.example.api.ui.screens.auth.LoginScreen
 import com.example.api.ui.screens.auth.RegisterScreen
 import com.example.api.ui.screens.auth.SplashScreen
+import com.example.api.ui.screens.pokemon.CreatePokemonScreen
 import com.example.api.ui.screens.pokemon.MyPokemonScreen
 
 @Composable
@@ -54,8 +55,15 @@ fun PokeTrainerNavigation(){
             entry<MyPokemon>{
                 MyPokemonScreen(
                     onPokemonClick = {},
-                    onAddClick = {},
+                    onAddClick = {navigator.navigate(CreatePokemon)},
                     onLoggedOut = {navigator.replaceAll(Login)}
+                )
+            }
+
+            entry<CreatePokemon>{
+                CreatePokemonScreen(
+                    onBack = {navigator.goBack()},
+                    onSaved = {navigator.goBack()}
                 )
             }
         }
