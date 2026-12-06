@@ -1,0 +1,58 @@
+package com.example.api.ui.navigation
+
+import androidx.activity.compose.LocalActivity
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import com.example.api.PokeTrainerApp
+import com.example.api.ui.screens.auth.LoginScreen
+import com.example.api.ui.screens.auth.RegisterScreen
+import com.example.api.ui.screens.auth.SplashScreen
+import com.example.api.ui.screens.pokemon.MyPokemonScreen
+
+@Composable
+fun PokeTrainerNavigation(){
+    val container = (LocalContext.current.applicationContext as PokeTrainerApp).container
+    val activity = LocalActivity.current
+
+    val backStack = rememberNavBackStack(Splash)
+    val navigator = remember(backStack) { Navigator(backStack) }
+
+    NavDisplay(
+        backStack = backStack,
+        onBack = {if (!navigator.goBack()) activity?.finish()},
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator()
+        ),
+        entryProvider = entryProvider {
+            entry<Splash>{
+                SplashScreen(
+                    tokenManager = container.tokenManager,
+                    onResult = {hayToken ->
+                        navigator.replaceAll(if (hayToken) MyPokemon else Login)
+                    }
+                )
+            }
+            entry<Login>{
+                LoginScreen(
+                    onLoggedIn = {navigator.replaceAll(MyPokemon)},
+                    onRegisterClick = {navigator.navigate(Register)}
+                )
+            }
+            entry<Register>{
+                RegisterScreen(
+                    onBack = {navigator.goBack()},
+                    onRegistered = {navigator.replaceAll(MyPokemon)}
+                )
+            }
+            entry<MyPokemon>{}
+                MyPokemonScreen(onLoggedOut = {navigator.replaceAll(Login)})
+        }
+    )
+}
