@@ -15,6 +15,7 @@ import com.example.api.ui.screens.auth.RegisterScreen
 import com.example.api.ui.screens.auth.SplashScreen
 import com.example.api.ui.screens.pokemon.CreatePokemonScreen
 import com.example.api.ui.screens.pokemon.MyPokemonScreen
+import com.example.api.ui.screens.pokemon.PokemonDetailScreen
 
 @Composable
 fun PokeTrainerNavigation(){
@@ -54,7 +55,7 @@ fun PokeTrainerNavigation(){
             }
             entry<MyPokemon>{
                 MyPokemonScreen(
-                    onPokemonClick = {},
+                    onPokemonClick = {id -> navigator.navigate(PokemonDetail(id))},
                     onAddClick = {navigator.navigate(CreatePokemon)},
                     onLoggedOut = {navigator.replaceAll(Login)}
                 )
@@ -63,7 +64,16 @@ fun PokeTrainerNavigation(){
             entry<CreatePokemon>{
                 CreatePokemonScreen(
                     onBack = {navigator.goBack()},
-                    onSaved = {navigator.goBack()}
+                    onSaved = {id -> navigator.replaceTop(PokemonDetail(id))}
+                )
+            }
+
+            entry<PokemonDetail>{ key ->
+                PokemonDetailScreen(
+                    id = key.id,
+                    onBack = {navigator.goBack()},
+                    onEdit = {},
+                    onTrainerClick = {}
                 )
             }
         }
