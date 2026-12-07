@@ -25,6 +25,7 @@ import com.example.api.ui.screens.pokemon.CreatePokemonScreen
 import com.example.api.ui.screens.pokemon.EditPokemonScreen
 import com.example.api.ui.screens.pokemon.MyPokemonScreen
 import com.example.api.ui.screens.pokemon.PokemonDetailScreen
+import com.example.api.ui.screens.trainers.TrainerDetailScreen
 import com.example.api.ui.screens.trainers.TrainerScreen
 
 @Composable
@@ -103,7 +104,7 @@ fun PokeTrainerNavigation(){
                         id = key.id,
                         onBack = {navigator.goBack()},
                         onEdit = {id -> navigator.navigate(EditPokemon(id))},
-                        onTrainerClick = {}
+                        onTrainerClick = {id -> navigator.navigate(TrainerDetail(id))}
                     )
                 }
 
@@ -115,11 +116,21 @@ fun PokeTrainerNavigation(){
                 }
                 entry<Trainers>{
                     TrainerScreen(
-                        onTrainerClick = {}
+                        onTrainerClick = {id -> navigator.navigate(TrainerDetail(id))}
                     )
                 }
                 entry<Profile>{
                     androidx.compose.material3.Text("Perfil (próximamente)")
+                }
+
+                entry<TrainerDetail> { key ->
+                    TrainerDetailScreen(
+                        id= key.id,
+                        onBack = {navigator.goBack()},
+                        onPokemonClick = {id -> navigator.navigate(PokemonDetail(id))},
+                        onEditProfile = {navigator.switchTab(TopLevelDestination.PROFILE)}
+                    )
+
                 }
             }
         )

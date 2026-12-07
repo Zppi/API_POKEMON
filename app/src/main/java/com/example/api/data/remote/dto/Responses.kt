@@ -6,7 +6,8 @@ data class TrainerDto(
     val email: String,
     val region: String,
     val pokemon_count: Int? = null,
-    val pokemon: List<PokemonDto>? = null
+    val pokemon: List<PokemonDto>? = null,
+    val created_at: String? = null
 )
 
 data class PokemonDto(
