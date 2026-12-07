@@ -23,4 +23,10 @@ class Navigator(private val backStack: NavBackStack<NavKey>){
         backStack.clear()
         backStack.add(key)
     }
+
+    fun switchTab(tab: TopLevelDestination){
+        backStack.clear()
+        backStack.add(MyPokemon)
+        if (tab.key != MyPokemon) backStack.add(tab.key)
+    }
 }
