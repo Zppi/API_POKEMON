@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -32,9 +31,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import coil.compose.AsyncImage
 import com.example.api.UiState
 import com.example.api.data.remote.dto.PokemonDto
+import com.example.api.ui.components.PokemonSprite
 import com.example.api.ui.components.TypeChip
 import com.example.api.ui.screens.auth.AuthViewModel
 
@@ -76,9 +75,11 @@ fun MyPokemonScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
-        Box(Modifier
-            .fillMaxSize()
-            .padding(padding)) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+        ) {
             when (val s = state) {
                 UiState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
 
@@ -101,16 +102,16 @@ fun MyPokemonScreen(
                                 .align(Alignment.Center)
                                 .padding(24.dp)
                         )
-                    }else{
+                    } else {
                         LazyColumn(
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            items(s.data, key = {it.id}){ pokemon ->
+                            items(s.data, key = { it.id }) { pokemon ->
                                 PokemonCard(
                                     pokemon = pokemon,
-                                    onClick = {onPokemonClick(pokemon.id)},
-                                    onRelease = {vm.release(pokemon)}
+                                    onClick = { onPokemonClick(pokemon.id) },
+                                    onRelease = { vm.release(pokemon) }
                                 )
                             }
                         }
@@ -127,14 +128,12 @@ private fun PokemonCard(pokemon: PokemonDto, onClick: () -> Unit, onRelease: () 
             modifier = Modifier.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AsyncImage(
-                model = pokemon.sprite_url,
-                contentDescription = pokemon.nombre,
-                modifier = Modifier.size(72.dp)
-            )
-            Column(Modifier
-                .weight(1f)
-                .padding(horizontal = 12.dp)) {
+            PokemonSprite(pokemon.sprite_url, pokemon.nombre, 72.dp)
+            Column(
+                Modifier
+                    .weight(1f)
+                    .padding(horizontal = 12.dp)
+            ) {
                 Text(pokemon.nombre, style = MaterialTheme.typography.titleMedium)
                 Text("Nivel ${pokemon.nivel}", style = MaterialTheme.typography.titleMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

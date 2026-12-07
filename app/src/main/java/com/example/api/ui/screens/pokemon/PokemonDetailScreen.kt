@@ -39,6 +39,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.api.UiState
+import com.example.api.ui.components.PokemonSprite
 import com.example.api.ui.components.TypeChip
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -100,11 +101,7 @@ fun PokemonDetailScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        AsyncImage(
-                            model = p.sprite_url,
-                            contentDescription = p.nombre,
-                            modifier = Modifier.size(180.dp)
-                        )
+                        PokemonSprite(p.sprite_url, p.nombre, 180.dp)
                         Text(p.nombre, style = MaterialTheme.typography.headlineMedium)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             p.tipos.forEach { TypeChip(it) }

@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.api.UiState
 import com.example.api.data.remote.dto.TrainerDto
+import com.example.api.ui.components.PokemonSprite
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -171,11 +172,7 @@ private fun TrainerContent(
                         modifier = Modifier.fillMaxWidth().padding(12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        AsyncImage(
-                            model = p.sprite_url,
-                            contentDescription = p.nombre,
-                            modifier = Modifier.size(96.dp)
-                        )
+                        PokemonSprite(p.sprite_url, p.nombre, 96.dp)
                         Text(p.nombre, style = MaterialTheme.typography.titleMedium)
                         Text("Nv ${p.nivel}", style = MaterialTheme.typography.bodySmall)
                     }
