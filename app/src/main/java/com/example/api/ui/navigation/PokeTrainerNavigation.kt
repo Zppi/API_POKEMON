@@ -1,5 +1,6 @@
 package com.example.api.ui.navigation
 
+import android.widget.Toast
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
@@ -9,6 +10,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -18,6 +20,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.example.api.PokeTrainerApp
+import com.example.api.data.AuthEvents
 import com.example.api.ui.screens.auth.LoginScreen
 import com.example.api.ui.screens.auth.RegisterScreen
 import com.example.api.ui.screens.auth.SplashScreen
@@ -36,6 +39,16 @@ fun PokeTrainerNavigation(){
 
     val backStack = rememberNavBackStack(Splash)
     val navigator = remember(backStack) { Navigator(backStack) }
+
+    val context = LocalContext.current
+    LaunchedEffect(Unit) {
+        AuthEvents.sessionExpired.collect {
+            if (navigator.current !in listOf(Splash, Login, Register)){
+                navigator.replaceAll(Login)
+                Toast.makeText(context, "Tu sesion expiro, inicia sesion de nuevo", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
 
     val currentTab = TopLevelDestination.entries.find { it.key == navigator.current }
 
