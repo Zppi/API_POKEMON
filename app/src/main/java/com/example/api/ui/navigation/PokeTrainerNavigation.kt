@@ -25,6 +25,7 @@ import com.example.api.ui.screens.pokemon.CreatePokemonScreen
 import com.example.api.ui.screens.pokemon.EditPokemonScreen
 import com.example.api.ui.screens.pokemon.MyPokemonScreen
 import com.example.api.ui.screens.pokemon.PokemonDetailScreen
+import com.example.api.ui.screens.profile.ProfileScreen
 import com.example.api.ui.screens.trainers.TrainerDetailScreen
 import com.example.api.ui.screens.trainers.TrainerScreen
 
@@ -120,7 +121,9 @@ fun PokeTrainerNavigation(){
                     )
                 }
                 entry<Profile>{
-                    androidx.compose.material3.Text("Perfil (próximamente)")
+                    ProfileScreen(
+                        onSessionClosed = {navigator.replaceAll(Login)}
+                    )
                 }
 
                 entry<TrainerDetail> { key ->
